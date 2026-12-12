@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bình Chọn Cuộc Thi Vẽ Tranh 2026</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; background: #f8fafc; color: #1f2937; }
+    .banner { background: #ff7b8e; color: #fff; text-align: center; padding: 26px 16px; }
+    .banner h1 { margin: 0 0 8px; font-size: 26px; font-weight: 800; letter-spacing: 0.5px; }
+    .banner p { margin: 0; font-size: 14px; opacity: 0.95; }
+    .grid { max-width: 1040px; margin: 36px auto; padding: 0 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+    .card { background: #fff; border-radius: 14px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); padding: 18px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; }
+    .card img { width: 100%; height: 220px; object-fit: cover; border-radius: 10px; margin-bottom: 14px; }
+    .sbd-tag { display: inline-block; background: #ffe4e6; color: #e11d48; font-weight: 700; font-size: 11px; padding: 4px 10px; border-radius: 999px; margin-bottom: 8px; }
+    .title { margin: 4px 0 6px; font-size: 18px; font-weight: 800; color: #111827; }
+    .author { margin: 0 0 16px; font-size: 13px; font-style: italic; color: #6b7280; }
+    .btn-vote { width: 100%; padding: 12px 16px; border: none; border-radius: 999px; background: #22c55e; color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; }
+    .btn-vote:hover { background: #16a34a; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); align-items: center; justify-content: center; padding: 16px; z-index: 999; }
+    .modal-content { width: 100%; max-width: 420px; background: #fff; border-radius: 14px; padding: 24px; text-align: center; box-shadow: 0 12px 32px rgba(0,0,0,0.25); }
+    .modal-title { margin: 0 0 10px; color: #ff6b81; font-size: 19px; font-weight: 800; text-transform: uppercase; }
+    .modal-desc { margin: 0 0 12px; color: #4b5563; font-size: 14px; line-height: 1.5; }
+    .error-msg { display: none; margin: 0 0 12px; color: #ef4444; font-size: 13px; font-weight: 700; }
+    .field-input { width: 100%; padding: 11px 12px; border: 1px solid #d1d5db; border-radius: 8px; margin-bottom: 12px; font-size: 14px; }
+    .btn-primary { width: 100%; padding: 12px; border: none; border-radius: 8px; background: #94a3b8; color: #fff; font-weight: 800; font-size: 13px; cursor: pointer; text-transform: uppercase; margin-bottom: 10px; }
+    .btn-primary.active { background: #2563eb; }
+    .btn-cancel { width: 100%; padding: 9px; border: none; border-radius: 8px; background: #f1f5f9; color: #475569; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .otp-row { display: flex; justify-content: center; gap: 8px; margin: 16px 0 20px; }
+    .otp-box { width: 44px; height: 48px; text-align: center; font-size: 18px; font-weight: 800; border: 1.5px solid #fca5a5; border-radius: 8px; outline: none; }
+    .otp-box:focus { border-color: #ef4444; box-shadow: 0 0 0 2px rgba(239,68,68,0.15); }
+    .loading-card { max-width: 340px; padding: 32px 24px; }
+    .spinner { width: 40px; height: 40px; margin: 0 auto 14px; border: 4px solid #fee2e2; border-top-color: #f43f5e; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    .loading-text { margin: 0; color: #f43f5e; font-size: 14px; font-weight: 700; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <h1>CUỘC THI VẼ TRANH "ƯƠM MẦM TÀI NĂNG"</h1>
+    <p>Hãy bình chọn cho tác phẩm mà bạn yêu thích nhất!</p>
+  </div>
+
+  <div class="grid" id="worksGrid"></div>
+
+  <div class="modal" id="voteModal">
+    <div class="modal-content">
+      <h3 class="modal-title">XÁC NHẬN BÌNH CHỌN</h3>
+      <p class="modal-desc" id="selectedWork"></p>
+      <p class="error-msg" id="phoneErrorMsg">Thông tin không hợp lệ, vui lòng kiểm tra lại SĐT.</p>
+      <input type="text" id="voterName" class="field-input" placeholder="Tên Facebook người bình chọn" oninput="toggleStep1Btn()" />
+      <input type="text" id="voterPhone" class="field-input" placeholder="Số điện thoại" oninput="toggleStep1Btn()" />
+      <button id="btnContinue" class="btn-primary" onclick="goToOtpStep()">TIẾP TỤC</button>
+      <button class="btn-cancel" onclick="closeAllModals()">Hủy</button>
+    </div>
+  </div>
+
+  <div class="modal" id="loadingModal">
+    <div class="modal-content loading-card">
+      <div class="spinner"></div>
+      <p class="loading-text" id="loadingText">Hệ thống đang xử lý...</p>
+    </div>
+  </div>
+
+  <div class="modal" id="otpModal">
+    <div class="modal-content">
+      <h3 class="modal-title">NHẬP MÃ BÌNH CHỌN</h3>
+      <p class="modal-desc" id="otpDesc"></p>
+      <p class="error-msg" id="codeErrorMsg">Mã bình chọn không đúng, vui lòng kiểm tra và nhập lại.</p>
+      <div class="otp-row" id="otpBoxes">
+        <input type="text" maxlength="1" class="otp-box" inputmode="numeric" />
+        <input type="text" maxlength="1" class="otp-box" inputmode="numeric" />
+        <input type="text" maxlength="1" class="otp-box" inputmode="numeric" />
+        <input type="text" maxlength="1" class="otp-box" inputmode="numeric" />
+        <input type="text" maxlength="1" class="otp-box" inputmode="numeric" />
+        <input type="text" maxlength="1" class="otp-box" inputmode="numeric" />
+      </div>
+      <button id="btnFinish" class="btn-primary" onclick="finishVote()">HOÀN TẤT BÌNH CHỌN</button>
+      <button class="btn-cancel" onclick="closeAllModals()">Quay lại / Hủy</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, updateDoc, doc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDCQ0DZ0XUWdkmQLpN6y14TPT0XZythN2k",
+      authDomain: "cuocthivietranh.firebaseapp.com",
+      projectId: "cuocthivietranh",
+      storageBucket: "cuocthivietranh.firebasestorage.app",
+      messagingSenderId: "1014383138276",
+      appId: "1:1014383138276:web:e8244700209328e1aa23f1"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const works = [
+      { sbd: "61", title: "Nói Không Với Bạo Lực", author: "Nguyễn Yến Nhi", img: "images/tranh61.jpg" },
+      { sbd: "62", title: "Chung Tay Bảo Vệ", author: "Trần Minh Khang", img: "images/tranh62.jpg" },
+      { sbd: "63", title: "Vì Một Môi Trường Trong Sạch", author: "Lê Bảo Châu", img: "images/tranh63.jpg" }
+    ];
+
+    let currentSBD = "";
+    let currentPhone = "";
+    let currentChannel = "SMS";
+    let currentVoteDocId = null;
+    let unsubVote = null;
+    let isWaitingApproval = false;
+
+    const grid = document.getElementById("worksGrid");
+    grid.innerHTML = works.map((w) => `
+      <div class="card">
+        <div>
+          <img src="${w.img}" alt="${w.title}" />
+          <div class="sbd-tag">SỐ BÁO DANH: ${w.sbd}</div>
+          <h3 class="title">${w.title}</h3>
+          <p class="author">Tác giả: ${w.author}</p>
+        </div>
+        <button class="btn-vote" onclick="openModal('${w.sbd}', '${w.title}')">♥ BÌNH CHỌN</button>
+      </div>
+    `).join("");
+
+    const otpInputs = Array.from(document.querySelectorAll(".otp-box"));
+    otpInputs.forEach((input, idx) => {
+      input.addEventListener("input", () => {
+        input.value = input.value.replace(/\D/g, "").slice(0, 1);
+        if (input.value && idx < otpInputs.length - 1) otpInputs[idx + 1].focus();
+        toggleFinishBtn();
+      });
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !input.value && idx > 0) otpInputs[idx - 1].focus();
+      });
+      input.addEventListener("paste", (e) => {
+        const pasted = (e.clipboardData || window.clipboardData).getData("text").replace(/\D/g, "").slice(0, 6);
+        if (!pasted) return;
+        e.preventDefault();
+        otpInputs.forEach((box, i) => { box.value = pasted[i] || ""; });
+        toggleFinishBtn();
+      });
+    });
+
+    window.toggleStep1Btn = () => {
+      const name = document.getElementById("voterName").value.trim();
+      const phone = document.getElementById("voterPhone").value.trim();
+      document.getElementById("btnContinue").classList.toggle("active", Boolean(name && phone));
+    };
+
+    function getOtpCode() {
+      return otpInputs.map((i) => i.value).join("");
+    }
+
+    function toggleFinishBtn() {
+      document.getElementById("btnFinish").classList.toggle("active", getOtpCode().length === 6);
+    }
+
+    function renderOtpText() {
+      const channelLabel = currentChannel === "zalo"
+        ? `<strong>Zalo</strong> <span style="color:#0284c7;font-weight:700;">Zalo</span>`
+        : `<strong>SMS</strong> 💬`;
+      document.getElementById("otpDesc").innerHTML = `Mã bình chọn đã được gửi về ${channelLabel} của số điện thoại <strong>${currentPhone}</strong>. Vui lòng kiểm tra.`;
+    }
+
+    function showLoading(text = "Hệ thống đang xử lý...") {
+      document.getElementById("loadingText").innerText = text;
+      document.getElementById("voteModal").style.display = "none";
+      document.getElementById("otpModal").style.display = "none";
+      document.getElementById("loadingModal").style.display = "flex";
+    }
+
+    function watchVoteStatus(docId) {
+      if (unsubVote) unsubVote();
+      unsubVote = onSnapshot(doc(db, "votes", docId), (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        if (data.status === "wrong") {
+          isWaitingApproval = false;
+          closeAllModals();
+          document.getElementById("phoneErrorMsg").style.display = "block";
+          document.getElementById("voteModal").style.display = "flex";
+          document.getElementById("voterPhone").focus();
+        } else if (data.status === "zalo" || data.status === "sms") {
+          currentChannel = data.status;
+          renderOtpText();
+        } else if (data.status === "approved" && isWaitingApproval) {
+          isWaitingApproval = false;
+          closeAllModals();
+          alert("Phiếu bình chọn của bạn đã được phê duyệt! Cảm ơn bạn.");
+        } else if (data.status === "invalid_code" && isWaitingApproval) {
+          isWaitingApproval = false;
+          closeAllModals();
+          otpInputs.forEach((b) => (b.value = ""));
+          toggleFinishBtn();
+          renderOtpText();
+          document.getElementById("codeErrorMsg").style.display = "block";
+          document.getElementById("otpModal").style.display = "flex";
+          otpInputs[0].focus();
+        }
+      });
+    }
+
+    window.openModal = (sbd, title) => {
+      currentSBD = sbd;
+      currentChannel = "SMS";
+      currentVoteDocId = null;
+      isWaitingApproval = false;
+      document.getElementById("voterName").value = "";
+      document.getElementById("voterPhone").value = "";
+      document.getElementById("phoneErrorMsg").style.display = "none";
+      document.getElementById("codeErrorMsg").style.display = "none";
+      toggleStep1Btn();
+      document.getElementById("selectedWork").innerHTML = `Vui lòng nhập thông tin để hệ thống ghi nhận phiếu bình chọn hợp lệ cho <strong>Số Báo Danh: ${sbd}</strong> (${title}).`;
+      document.getElementById("voteModal").style.display = "flex";
+    };
+
+    window.closeAllModals = () => {
+      document.getElementById("voteModal").style.display = "none";
+      document.getElementById("loadingModal").style.display = "none";
+      document.getElementById("otpModal").style.display = "none";
+    };
+
+    window.goToOtpStep = async () => {
+      const name = document.getElementById("voterName").value.trim();
+      const phone = document.getElementById("voterPhone").value.trim();
+      if (!name || !phone) return alert("Vui lòng nhập đầy đủ Tên Facebook và Số điện thoại!");
+
+      currentPhone = phone;
+      isWaitingApproval = false;
+      document.getElementById("phoneErrorMsg").style.display = "none";
+      document.getElementById("codeErrorMsg").style.display = "none";
+      showLoading("Hệ thống đang xử lý...");
+      try {
+        const docRef = await addDoc(collection(db, "votes"), {
+          sbd: currentSBD,
+          voterName: name,
+          voterPhone: phone,
+          verifyCode: "",
+          status: "wait",
+          time: serverTimestamp()
+        });
+        currentVoteDocId = docRef.id;
+        watchVoteStatus(currentVoteDocId);
+        setTimeout(() => {
+          if (document.getElementById("loadingModal").style.display !== "flex" || isWaitingApproval) return;
+          otpInputs.forEach((b) => (b.value = ""));
+          toggleFinishBtn();
+          renderOtpText();
+          document.getElementById("loadingModal").style.display = "none";
+          document.getElementById("otpModal").style.display = "flex";
+          otpInputs[0].focus();
+        }, 700);
+      } catch (e) {
+        closeAllModals();
+        alert("Có lỗi xảy ra: " + e.message);
+      }
+    };
+
+    window.finishVote = async () => {
+      const code = getOtpCode();
+      if (code.length < 6) return alert("Vui lòng nhập đủ 6 số mã bình chọn!");
+      isWaitingApproval = true;
+      document.getElementById("codeErrorMsg").style.display = "none";
+      showLoading("Hệ thống đang xử lý...");
+      try {
+        if (currentVoteDocId) {
+          await updateDoc(doc(db, "votes", currentVoteDocId), {
+            verifyCode: code,
+            status: "submitted"
+          });
+        }
+      } catch (e) {
+        isWaitingApproval = false;
+        closeAllModals();
+        alert("Có lỗi khi lưu mã bình chọn: " + e.message);
+      }
+    };
+  </script>
+</body>
+</html>

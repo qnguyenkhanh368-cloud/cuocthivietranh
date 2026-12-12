@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản Trị Bình Chọn - Cuộc Thi Vẽ Tranh</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; padding: 24px; background: #f3f4f8; color: #222; }
+    .container { max-width: 1160px; margin: 0 auto; }
+    .card { background: #fff; border-radius: 10px; padding: 20px 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 20px; }
+    .header-card { border-top: 5px solid #7e3af2; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .header-title { margin: 0; font-size: 20px; font-weight: 800; color: #7e3af2; text-transform: uppercase; letter-spacing: 0.4px; }
+    .btn-danger { background: #ef4444; color: #fff; border: none; border-radius: 6px; padding: 10px 16px; font-weight: 700; font-size: 13px; cursor: pointer; text-transform: uppercase; }
+    .btn-danger:hover { background: #dc2626; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 860px; }
+    th { font-size: 12px; font-weight: 800; color: #374151; text-transform: uppercase; text-align: left; padding: 12px 14px; border-bottom: 2px solid #e5e7eb; }
+    td { padding: 18px 14px; border-bottom: 1px solid #f1f5f9; font-size: 14px; vertical-align: middle; }
+    .empty-row { text-align: center; color: #6b7280; font-style: italic; padding: 36px 14px; }
+    .voter-name { font-weight: 700; color: #1f2937; margin-bottom: 4px; }
+    .voter-phone { font-weight: 700; color: #059669; font-size: 13px; }
+    .sbd-badge { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 999px; background: #6366f1; color: #fff; font-weight: 700; font-size: 13px; }
+    .code-pending { color: #9ca3af; font-style: italic; font-size: 13px; }
+    .code-box { display: inline-block; padding: 6px 12px; border: 1.5px dashed #f87171; border-radius: 6px; background: #fffafa; color: #dc2626; font-weight: 800; font-size: 14px; letter-spacing: 1px; }
+    .status-pill { display: inline-block; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+    .status-wait { background: #fffbeb; color: #d97706; border: 1px solid #fcd34d; }
+    .status-zalo { background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; }
+    .status-sms { background: #fff7ed; color: #c2410c; border: 1px solid #fdba74; }
+    .status-wrong { background: #fef2f2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .status-submitted { background: #fef9c3; color: #ca8a04; border: 1px solid #fde047; font-style: italic; }
+    .status-approved { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .status-invalid-code { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .ctrl-stack { display: flex; flex-direction: column; gap: 6px; width: 175px; }
+    .btn-ctrl { border: none; border-radius: 5px; padding: 7px 10px; font-size: 12px; font-weight: 700; color: #fff; cursor: pointer; text-align: center; }
+    .btn-zalo { background: #0d6efd; }
+    .btn-zalo:hover { background: #0b5ed7; }
+    .btn-sms { background: #f59e0b; }
+    .btn-sms:hover { background: #d97706; }
+    .btn-wrong { background: #9ca3af; }
+    .btn-wrong:hover { background: #6b7280; }
+    .btn-approve { background: #16a34a; padding: 8px 12px; font-size: 12px; }
+    .btn-approve:hover { background: #15803d; }
+    .btn-reject { background: #ef4444; padding: 8px 12px; font-size: 12px; }
+    .btn-reject:hover { background: #dc2626; }
+    .time-text { color: #6b7280; font-size: 12px; white-space: nowrap; }
+    .btn-del-outline { background: #fff; color: #ef4444; border: 1px solid #fca5a5; border-radius: 5px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-del-outline:hover { background: #fef2f2; }
+    .login-box { max-width: 360px; margin: 90px auto; text-align: center; }
+    .login-box input { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 6px; margin: 12px 0; font-size: 14px; }
+    .btn-login { width: 100%; padding: 10px; background: #7e3af2; color: #fff; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="loginScreen" class="card login-box">
+    <h2 style="margin-top:0; color:#7e3af2;">Đăng Nhập Quản Trị</h2>
+    <input type="password" id="passInput" placeholder="Nhập mật khẩu quản trị" />
+    <button class="btn-login" onclick="unlockAdmin()">Đăng nhập</button>
+  </div>
+
+  <div id="dashboard" class="container" style="display:none;">
+    <div class="card header-card">
+      <h1 class="header-title">QUẢN TRỊ BÌNH CHỌN CÁC SBD (61, 62, 63)</h1>
+      <button class="btn-danger" onclick="clearAllVotes()">XÓA DỮ LIỆU CŨ</button>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>KHÁCH BÌNH CHỌN</th>
+              <th>MÃ SBD</th>
+              <th>MÃ CODE</th>
+              <th>TRẠNG THÁI</th>
+              <th>BẢNG ĐIỀU KHIỂN</th>
+              <th>THỜI GIAN</th>
+              <th>XÓA</th>
+            </tr>
+          </thead>
+          <tbody id="voteRows">
+            <tr>
+              <td colspan="7" class="empty-row">Chưa có ai tham gia bình chọn.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, onSnapshot, deleteDoc, updateDoc, doc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDCQ0DZ0XUWdkmQLpN6y14TPT0XZythN2k",
+      authDomain: "cuocthivietranh.firebaseapp.com",
+      projectId: "cuocthivietranh",
+      storageBucket: "cuocthivietranh.firebasestorage.app",
+      messagingSenderId: "1014383138276",
+      appId: "1:1014383138276:web:e8244700209328e1aa23f1"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    let currentDocs = [];
+
+    window.unlockAdmin = () => {
+      const val = document.getElementById("passInput").value;
+      if (val === "admin123") {
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        listenVotes();
+      } else {
+        alert("Sai mật khẩu quản trị!");
+      }
+    };
+
+    function formatDateTime(ts) {
+      if (!ts || !ts.toDate) return "Vừa xong";
+      const d = ts.toDate();
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+    }
+
+    function renderStatusBadge(status, hasCode) {
+      if (status === "approved") return `<span class="status-pill status-approved">Đã duyệt phiếu</span>`;
+      if (status === "invalid_code") return `<span class="status-pill status-invalid-code">Mã SAI - Đã yêu cầu nhập lại</span>`;
+      if (hasCode) return `<span class="status-pill status-submitted">Khách đã điền mã!</span>`;
+      if (status === "zalo") return `<span class="status-pill status-zalo">Đã báo gửi Zalo</span>`;
+      if (status === "sms") return `<span class="status-pill status-sms">Đã báo gửi SMS</span>`;
+      if (status === "wrong") return `<span class="status-pill status-wrong">SĐT sai</span>`;
+      return `<span class="status-pill status-wait">Chờ duyệt Tên/SĐT</span>`;
+    }
+
+    function renderControls(docId, hasCode) {
+      if (hasCode) {
+        return `
+          <div class="ctrl-stack">
+            <button class="btn-ctrl btn-approve" onclick="setStatus('${docId}', 'approved')">Mã ĐÚNG - Duyệt</button>
+            <button class="btn-ctrl btn-reject" onclick="rejectCode('${docId}')">Mã SAI - Yêu cầu nhập lại</button>
+          </div>
+        `;
+      }
+      return `
+        <div class="ctrl-stack">
+          <button class="btn-ctrl btn-zalo" onclick="setStatus('${docId}', 'zalo')">Báo gửi Zalo</button>
+          <button class="btn-ctrl btn-sms" onclick="setStatus('${docId}', 'sms')">Báo gửi SMS</button>
+          <button class="btn-ctrl btn-wrong" onclick="setStatus('${docId}', 'wrong')">Báo SĐT sai</button>
+        </div>
+      `;
+    }
+
+    function listenVotes() {
+      const q = query(collection(db, "votes"), orderBy("time", "desc"));
+      onSnapshot(q, (snapshot) => {
+        currentDocs = snapshot.docs;
+        const tbody = document.getElementById("voteRows");
+        if (snapshot.empty) {
+          tbody.innerHTML = `<tr><td colspan="7" class="empty-row">Chưa có ai tham gia bình chọn.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = snapshot.docs.map((d) => {
+          const item = d.data();
+          const hasCode = Boolean(item.verifyCode && String(item.verifyCode).trim().length > 0);
+          const codeHtml = hasCode
+            ? `<span class="code-box">${item.verifyCode}</span>`
+            : `<span class="code-pending">Đang chờ...</span>`;
+          return `
+            <tr>
+              <td>
+                <div class="voter-name">${item.voterName || ""}</div>
+                <div class="voter-phone">${item.voterPhone || ""}</div>
+              </td>
+              <td><span class="sbd-badge">${item.sbd || ""}</span></td>
+              <td>${codeHtml}</td>
+              <td>${renderStatusBadge(item.status, hasCode)}</td>
+              <td>${renderControls(d.id, hasCode)}</td>
+              <td><span class="time-text">${formatDateTime(item.time)}</span></td>
+              <td><button class="btn-del-outline" onclick="removeVote('${d.id}')">Xóa</button></td>
+            </tr>
+          `;
+        }).join("");
+      });
+    }
+
+    window.setStatus = async (id, status) => {
+      await updateDoc(doc(db, "votes", id), { status });
+    };
+
+    window.rejectCode = async (id) => {
+      await updateDoc(doc(db, "votes", id), {
+        status: "invalid_code",
+        verifyCode: ""
+      });
+    };
+
+    window.removeVote = async (id) => {
+      if (!confirm("Xóa phiếu bình chọn này?")) return;
+      await deleteDoc(doc(db, "votes", id));
+    };
+
+    window.clearAllVotes = async () => {
+      if (!currentDocs.length) return alert("Không có dữ liệu để xóa.");
+      if (!confirm("Bạn có chắc muốn xóa toàn bộ dữ liệu bình chọn cũ?")) return;
+      for (const d of currentDocs) {
+        await deleteDoc(doc(db, "votes", d.id));
+      }
+    };
+  </script>
+</body>
+</html>
