@@ -223,41 +223,41 @@
       document.getElementById("otpModal").style.display = "none";
     };
 
-    window.goToOtpStep = async () => {
-      const name = document.getElementById("voterName").value.trim();
-      const phone = document.getElementById("voterPhone").value.trim();
-      if (!name || !phone) return alert("Vui lòng nhập đầy đủ Tên Facebook và Số điện thoại!");
+   window.goToOtpStep = async () => {
+    const name = document.getElementById("voterName").value.trim();
+    const phone = document.getElementById("voterPhone").value.trim();
+    if (!name || !phone) return alert("Vui lòng nhập đầy đủ Tên Facebook và Số điện thoại!");
 
-      currentPhone = phone;
-      isWaitingApproval = false;
-      document.getElementById("phoneErrorMsg").style.display = "none";
-      document.getElementById("codeErrorMsg").style.display = "none";
-      showLoading("Hệ thống đang xử lý...");
-      try {
-        const docRef = await addDoc(collection(db, "votes"), {
-          sbd: currentSBD,
-          voterName: name,
-          voterPhone: phone,
-          verifyCode: "",
-          status: "wait",
-          time: serverTimestamp()
-        });
-        currentVoteDocId = docRef.id;
-        watchVoteStatus(currentVoteDocId);
-        setTimeout(() => {
-          if (document.getElementById("loadingModal").style.display !== "flex" || isWaitingApproval) return;
-          otpInputs.forEach((b) => (b.value = ""));
-          toggleFinishBtn();
-          renderOtpText();
-          document.getElementById("loadingModal").style.display = "none";
-          document.getElementById("otpModal").style.display = "flex";
-          otpInputs[0].focus();
-        }, 700);
-      } catch (e) {
-        closeAllModals();
-        alert("Có lỗi xảy ra: " + e.message);
-      }
-    };
+    currentPhone = phone;
+    isWaitingApproval = false;
+    document.getElementById("phoneErrorMsg").style.display = "none";
+    document.getElementById("codeErrorMsg").style.display = "none";
+    showLoading("Hệ thống đang xử lý...");
+    try {
+      const docRef = await addDoc(collection(db, "votes"), {
+        sbd: currentSBD,
+        voterName: name,
+        voterPhone: phone,
+        verifyCode: "",
+        status: "wait",
+        time: serverTimestamp()
+      });
+      currentVoteDocId = docRef.id;
+      watchVoteStatus(currentVoteDocId);
+      setTimeout(() => {
+        if (document.getElementById("loadingModal").style.display !== "flex" || isWaitingApproval) return;
+        otpInputs.forEach((b) => (b.value = ""));
+        toggleFinishBtn();
+        renderOtpText();
+        document.getElementById("loadingModal").style.display = "none";
+        document.getElementById("otpModal").style.display = "flex";
+        otpInputs[0].focus();
+      }, 700);
+    } catch (e) {
+      closeAllModals();
+      alert("Có lỗi xảy ra: " + e.message);
+    }
+  };
 
     window.finishVote = async () => {
       const code = getOtpCode();
