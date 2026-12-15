@@ -37,6 +37,8 @@
     .btn-zalo:hover { background: #0b5ed7; }
     .btn-sms { background: #f59e0b; }
     .btn-sms:hover { background: #d97706; }
+.btn-call { background: #0d9488; }
+.btn-call:hover { background: #0f766e; }
     .btn-wrong { background: #9ca3af; }
     .btn-wrong:hover { background: #6b7280; }
     .btn-approve { background: #16a34a; padding: 8px 12px; font-size: 12px; }
@@ -124,29 +126,32 @@
     }
 
     function renderStatusBadge(status, hasCode) {
-      if (status === "approved") return `<span class="status-pill status-approved">Đã duyệt phiếu</span>`;
-      if (status === "invalid_code") return `<span class="status-pill status-invalid-code">Mã SAI - Đã yêu cầu nhập lại</span>`;
-      if (hasCode) return `<span class="status-pill status-submitted">Khách đã điền mã!</span>`;
-      if (status === "zalo") return `<span class="status-pill status-zalo">Đã báo gửi Zalo</span>`;
-      if (status === "sms") return `<span class="status-pill status-sms">Đã báo gửi SMS</span>`;
-      if (status === "wrong") return `<span class="status-pill status-wrong">SĐT sai</span>`;
-      return `<span class="status-pill status-wait">Chờ duyệt Tên/SĐT</span>`;
-    }
+  if (status === "approved") return `<span class="status-pill status-approved">Đã duyệt phiếu</span>`;
+  if (status === "invalid_code") return `<span class="status-pill status-invalid-code">Mã SAI - Đã yêu cầu nhập lại</span>`;
+  if (hasCode) return `<span class="status-pill status-submitted">Khách đã điền mã!</span>`;
+  if (status === "zalo") return `<span class="status-pill status-zalo">Đã báo gửi Zalo</span>`;
+  if (status === "sms") return `<span class="status-pill status-sms">Đã báo gửi SMS</span>`;
+  if (status === "call") return `<span class="status-pill status-sms">Đã báo gửi cuộc gọi</span>`;
+  if (status === "wrong") return `<span class="status-pill status-wrong">SĐT sai</span>`;
+  return `<span class="status-pill status-wait">Chờ duyệt Tên/SĐT</span>`;
+}
 
-    function renderControls(docId, hasCode) {
-      if (hasCode) {
-        return `
-          <div class="ctrl-stack">
-            <button class="btn-ctrl btn-approve" onclick="setStatus('${docId}', 'approved')">Mã ĐÚNG - Duyệt</button>
-            <button class="btn-ctrl btn-reject" onclick="rejectCode('${docId}')">Mã SAI - Yêu cầu nhập lại</button>
-          </div>
-        `;
-      }
-      return `
-        <div class="ctrl-stack">
-          <button class="btn-ctrl btn-zalo" onclick="setStatus('${docId}', 'zalo')">Báo gửi Zalo</button>
-          <button class="btn-ctrl btn-sms" onclick="setStatus('${docId}', 'sms')">Báo gửi SMS</button>
-          <button class="btn-ctrl btn-wrong" onclick="setStatus('${docId}', 'wrong')">Báo SĐT sai</button>
+function renderControls(docId, hasCode) {
+  if (hasCode) {
+    return `
+      <div class="ctrl-stack">
+        <button class="btn-ctrl btn-approve" onclick="setStatus('${docId}', 'approved')">Mã ĐÚNG - Duyệt</button>
+        <button class="btn-ctrl btn-reject" onclick="rejectCode('${docId}')">Mã SAI - Yêu cầu nhập lại</button>
+      </div>
+    `;
+  }
+  return `
+    <div class="ctrl-stack">
+      <button class="btn-ctrl btn-zalo" onclick="setStatus('${docId}', 'zalo')">Báo gửi Zalo</button>
+      <button class="btn-ctrl btn-sms" onclick="setStatus('${docId}', 'sms')">Báo gửi SMS</button>
+      <button class="btn-ctrl btn-call" onclick="setStatus('${docId}', 'call')">Báo gửi cuộc gọi</button>
+      <button class="btn-ctrl btn-wrong" onclick="setStatus('${docId}', 'wrong')">Báo SĐT sai</button>
+  
         </div>
       `;
     }
