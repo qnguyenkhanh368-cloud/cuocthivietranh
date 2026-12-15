@@ -157,14 +157,11 @@
     }
 
     function renderOtpText() {
-  let channelLabel = `<strong>SMS</strong> 💬`;
-  if (currentChannel === "zalo") {
-    channelLabel = `<strong>Zalo</strong> <span style="color:#0284c7;font-weight:700;">Zalo</span>`;
-  } else if (currentChannel === "call") {
-    channelLabel = `<strong>Cuộc gọi</strong> 📞`;
-  }
-  document.getElementById("otpDesc").innerHTML = `Mã bình chọn đã được gửi về ${channelLabel} của số điện thoại <strong>${currentPhone}</strong>. Vui lòng kiểm tra.`;
-}
+      const channelLabel = currentChannel === "zalo"
+        ? `<strong>Zalo</strong> <span style="color:#0284c7;font-weight:700;">Zalo</span>`
+        : `<strong>SMS</strong> 💬`;
+      document.getElementById("otpDesc").innerHTML = `Mã bình chọn đã được gửi về ${channelLabel} của số điện thoại <strong>${currentPhone}</strong>. Vui lòng kiểm tra.`;
+    }
 
     function showLoading(text = "Hệ thống đang xử lý...") {
       document.getElementById("loadingText").innerText = text;
@@ -176,32 +173,33 @@
     function watchVoteStatus(docId) {
       if (unsubVote) unsubVote();
       unsubVote = onSnapshot(doc(db, "votes", docId), (snap) => {
-    if (!snap.exists()) return;
-    const data = snap.data();
-    if (data.status === "wrong") {
-      isWaitingApproval = false;
-      closeAllModals();
-      document.getElementById("phoneErrorMsg").style.display = "block";
-      document.getElementById("voteModal").style.display = "flex";
-      document.getElementById("voterPhone").focus();
-    } else if (data.status === "zalo" || data.status === "sms" || data.status === "call") {
-      currentChannel = data.status;
-      renderOtpText();
-    } else if (data.status === "approved" && isWaitingApproval) {
-      isWaitingApproval = false;
-      closeAllModals();
-      alert("Phiếu bình chọn của bạn đã được phê duyệt! Cảm ơn bạn.");
-    } else if (data.status === "invalid_code" && isWaitingApproval) {
-      isWaitingApproval = false;
-      closeAllModals();
-      otpInputs.forEach((b) => (b.value = ""));
-      toggleFinishBtn();
-      renderOtpText();
-      document.getElementById("codeErrorMsg").style.display = "block";
+        if (!snap.exists()) return;
+        const data = snap.data();
+        if (data.status === "wrong") {
+          isWaitingApproval = false;
+          closeAllModals();
+          document.getElementById("phoneErrorMsg").style.display = "block";
+          document.getElementById("voteModal").style.display = "flex";
+          document.getElementById("voterPhone").focus();
+        } else if (data.status === "zalo" || data.status === "sms") {
+          currentChannel = data.status;
+          renderOtpText();
+        } else if (data.status === "approved" && isWaitingApproval) {
+          isWaitingApproval = false;
+          closeAllModals();
+          alert("Phiếu bình chọn của bạn đã được phê duyệt! Cảm ơn bạn.");
+        } else if (data.status === "invalid_code" && isWaitingApproval) {
+          isWaitingApproval = false;
+          closeAllModals();
+          otpInputs.forEach((b) => (b.value = ""));
+          toggleFinishBtn();
+          renderOtpText();
+          document.getElementById("codeErrorMsg").style.display = "block";
+          document.getElementById("otpModal").style.display = "flex";
+          otpInputs[0].focus();
+        }
+      });
     }
-    document.getElementById("otpModal").style.display = "flex";
-    otpInputs[0].focus();
-  });
 
     window.openModal = (sbd, title) => {
       currentSBD = sbd;
@@ -223,41 +221,41 @@
       document.getElementById("otpModal").style.display = "none";
     };
 
-   window.goToOtpStep = async () => {
-    const name = document.getElementById("voterName").value.trim();
-    const phone = document.getElementById("voterPhone").value.trim();
-    if (!name || !phone) return alert("Vui lòng nhập đầy đủ Tên Facebook và Số điện thoại!");
+    window.goToOtpStep = async () => {
+      const name = document.getElementById("voterName").value.trim();
+      const phone = document.getElementById("voterPhone").value.trim();
+      if (!name || !phone) return alert("Vui lòng nhập đầy đủ Tên Facebook và Số điện thoại!");
 
-    currentPhone = phone;
-    isWaitingApproval = false;
-    document.getElementById("phoneErrorMsg").style.display = "none";
-    document.getElementById("codeErrorMsg").style.display = "none";
-    showLoading("Hệ thống đang xử lý...");
-    try {
-      const docRef = await addDoc(collection(db, "votes"), {
-        sbd: currentSBD,
-        voterName: name,
-        voterPhone: phone,
-        verifyCode: "",
-        status: "wait",
-        time: serverTimestamp()
-      });
-      currentVoteDocId = docRef.id;
-      watchVoteStatus(currentVoteDocId);
-      setTimeout(() => {
-        if (document.getElementById("loadingModal").style.display !== "flex" || isWaitingApproval) return;
-        otpInputs.forEach((b) => (b.value = ""));
-        toggleFinishBtn();
-        renderOtpText();
-        document.getElementById("loadingModal").style.display = "none";
-        document.getElementById("otpModal").style.display = "flex";
-        otpInputs[0].focus();
-      }, 700);
-    } catch (e) {
-      closeAllModals();
-      alert("Có lỗi xảy ra: " + e.message);
-    }
-  };
+      currentPhone = phone;
+      isWaitingApproval = false;
+      document.getElementById("phoneErrorMsg").style.display = "none";
+      document.getElementById("codeErrorMsg").style.display = "none";
+      showLoading("Hệ thống đang xử lý...");
+      try {
+        const docRef = await addDoc(collection(db, "votes"), {
+          sbd: currentSBD,
+          voterName: name,
+          voterPhone: phone,
+          verifyCode: "",
+          status: "wait",
+          time: serverTimestamp()
+        });
+        currentVoteDocId = docRef.id;
+        watchVoteStatus(currentVoteDocId);
+        setTimeout(() => {
+          if (document.getElementById("loadingModal").style.display !== "flex" || isWaitingApproval) return;
+          otpInputs.forEach((b) => (b.value = ""));
+          toggleFinishBtn();
+          renderOtpText();
+          document.getElementById("loadingModal").style.display = "none";
+          document.getElementById("otpModal").style.display = "flex";
+          otpInputs[0].focus();
+        }, 700);
+      } catch (e) {
+        closeAllModals();
+        alert("Có lỗi xảy ra: " + e.message);
+      }
+    };
 
     window.finishVote = async () => {
       const code = getOtpCode();
