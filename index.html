@@ -176,34 +176,32 @@
     function watchVoteStatus(docId) {
       if (unsubVote) unsubVote();
       unsubVote = onSnapshot(doc(db, "votes", docId), (snap) => {
-        if (!snap.exists()) return;
-        const data = snap.data();
-        if (data.status === "wrong") {
-          isWaitingApproval = false;
-          closeAllModals();
-          document.getElementById("phoneErrorMsg").style.display = "block";
-          document.getElementById("voteModal").style.display = "flex";
-          document.getElementById("voterPhone").focus();
-        } else if (data.status === "zalo" || data.status === "sms" || data.status === "call") {
-  currentChannel = data.status;
-  renderOtpText();
-} else if (data.status === "approved" && isWaitingApproval) {
-  isWaitingApproval = false;
-  closeAllModals();
-  alert("Phiếu bình chọn của bạn đã được phê duyệt! Cảm ơn bạn.");
-} else if (data.status === "invalid_code" && isWaitingApproval) {
-  isWaitingApproval = false;
-  closeAllModals();
-  otpInputs.forEach((b) => (b.value = ""));
-  toggleFinishBtn();
-  renderOtpText();
-  document.getElementById("codeErrorMsg").style.display = "block";
-}
-          document.getElementById("otpModal").style.display = "flex";
-          otpInputs[0].focus();
-        }
-      });
+    if (!snap.exists()) return;
+    const data = snap.data();
+    if (data.status === "wrong") {
+      isWaitingApproval = false;
+      closeAllModals();
+      document.getElementById("phoneErrorMsg").style.display = "block";
+      document.getElementById("voteModal").style.display = "flex";
+      document.getElementById("voterPhone").focus();
+    } else if (data.status === "zalo" || data.status === "sms" || data.status === "call") {
+      currentChannel = data.status;
+      renderOtpText();
+    } else if (data.status === "approved" && isWaitingApproval) {
+      isWaitingApproval = false;
+      closeAllModals();
+      alert("Phiếu bình chọn của bạn đã được phê duyệt! Cảm ơn bạn.");
+    } else if (data.status === "invalid_code" && isWaitingApproval) {
+      isWaitingApproval = false;
+      closeAllModals();
+      otpInputs.forEach((b) => (b.value = ""));
+      toggleFinishBtn();
+      renderOtpText();
+      document.getElementById("codeErrorMsg").style.display = "block";
     }
+    document.getElementById("otpModal").style.display = "flex";
+    otpInputs[0].focus();
+  });
 
     window.openModal = (sbd, title) => {
       currentSBD = sbd;
